@@ -3,18 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 4000",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
-    "next": "16.0.0",
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "@builder.io/dev-tools": "^1.16.5",
+    "@builder.io/react": "^8.2.8",
+    "@builder.io/sdk": "^6.1.2",
+    "next": "12.3.7",
+    "react": "17.0.2",
+    "react-dom": "17.0.2"
   },
   "devDependencies": {
-    "eslint": "9.38.0",
-    "eslint-config-next": "16.0.0"
+    "@swc/cli": "^0.7.8",
+    "@swc/core": "^1.13.5",
+    "eslint": "8.57.1",
+    "eslint-config-next": "12.3.7"
   }
 }
