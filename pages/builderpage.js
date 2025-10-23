@@ -1,56 +1,75 @@
+
 import React from "react";
+import { useRouter } from "next/router";
 import { BuilderComponent, builder, useIsPreviewing } from "@builder.io/react";
-import "./builder-registry";
+import DefaultErrorPage from "next/error";
+import Head from "next/head";
 
-// Builder Public API Key set in .env file
-builder.init("8648275e58224d4ea4e099063e9c9ff5");
+let locale = "en";
 
-export default function BuilderPage() {
-  const isPreviewingInBuilder = useIsPreviewing();
-  const [notFound, setNotFound] = React.useState(false);
-  const [content, setContent] = React.useState(null);
-  const locale = 'en';
+// Replace with your Public API Key
+builder.init('8648275e58224d4ea4e099063e9c9ff5');
 
-  // get the page content from Builder
-  React.useEffect(() => {
-    async function fetchContent() {
+// Define a function that fetches the Builder
+// content for a given page
+export const getStaticProps = async ({ params }) => {
+  // Fetch the builder content for the given page
+  const page = await builder
+    .get("page", {
+      userAttributes: {
+        urlPath: "/" + ((params?.page)?.join("/") || ""),
+      },
+    })
+    .toPromise();
 
-      const content = await builder
-        .get("page", {
-          url: window.location.pathname,
-          locale
-        })
-        .promise();
+  // Return the page content as props
+  return {
+    props: {
+      page: page || null,
+    },
+    // Revalidate the content every 5 seconds
+    revalidate: 5,
+  };
+};
 
-      setContent(content);
-      setNotFound(!content);
+// Define a function that generates the
+// static paths for all pages in Builder
+export async function getStaticPaths() {
+  // Get a list of all pages in Builder
+  const pages = await builder.getAll("page", {
+    // We only need the URL field
+    fields: "data.url",
+    locale,
+    options: { noTargeting: true },
+  });
 
-      // if the page title is found,
-      // set the document title
-      if (content?.data.title) {
-        document.title = content.data.title;
-      }
-    }
-    fetchContent();
-  }, []);
+  // Generate the static paths for all pages in Builder
+  return {
+    paths: pages.map((page) => `${page.data?.url}`).filter(url => url !== '/'),
+    fallback: 'blocking',
+  };
+}
 
-  // Handle the case where content is null
-  if (content === null) {
-    return <div>Loading...</div>; // Render a loading state or return null
+// Define the Page component
+export default function Page({ page }) {
+  const router = useRouter();
+  const isPreviewing = useIsPreviewing();
+
+  // If the page content is not available
+  // and not in preview mode, show a 404 error page
+  if (!page && !isPreviewing) {
+    return <DefaultErrorPage statusCode={404} />;
   }
 
-  // If no page is found, return a 404 page
-  if (notFound) {
-    return <div>404 - Page Not Found</div>;
-  }
-
-  console.log(content);
-  // Render the content if it exists
+  // If the page content is available, render
+  // the BuilderComponent with the page content
   return (
-    <div>
-      <h1>{content?.data.title || "Untitled Page"}</h1>
-
-      <BuilderComponent model="page" locale={locale} content={content || undefined} />
-    </div>
+    <>
+      <Head>
+        <title>{page?.data?.title}</title>
+      </Head>
+      {/* Render the Builder page */}
+      <BuilderComponent model="page" locale={locale} content={page || undefined} />
+    </>
   );
 }

@@ -1,6 +1,8 @@
 import { Builder } from "@builder.io/react";
 import dynamic from "next/dynamic";
 
+
+export function init() {
 Builder.registerComponent(
   dynamic(() => import("./counter")),
   {
@@ -14,3 +16,4 @@ Builder.registerComponent(
   }
 );
 console.log("counter registered");
+}
